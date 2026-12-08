@@ -83,3 +83,34 @@ Content-Type: application/json
     "laminated"
   ]
 }
+
+###
+
+# Handoff: publish two competing drafts in one generation. Expected HTTP 200
+POST {{base}}/v1/actions/publish-collection-vocabulary
+Content-Type: application/json
+
+{
+  "handoff": "gen-1",
+  "packets": ["yi-coated-paper", "jia-hard-plastic"],
+  "expected_version": 0,
+  "reason": "generation 1 handoff"
+}
+
+###
+
+# Immutable adjudication receipts, filterable by handoff/packet/subject
+POST {{base}}/v1/actions/list-adjudications
+Content-Type: application/json
+
+{}
+
+###
+
+# Read the losing draft's original wording and admission trace
+POST {{base}}/v1/actions/trace-source-packet
+Content-Type: application/json
+
+{
+  "packet": "jia-hard-plastic"
+}

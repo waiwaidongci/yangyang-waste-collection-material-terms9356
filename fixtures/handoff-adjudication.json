@@ -1,0 +1,32 @@
+{
+  "generation": "chippy-handoff-generation-one",
+  "yi_packet": {
+    "packet": "yi-coated-paper",
+    "source": "Yi draft: laminated chippy paper is rejected from the paper sack",
+    "entries": [
+      {
+        "id": "yi-laminated-paper",
+        "region": "east-quay",
+        "phrase": "chippy paper",
+        "container": "paper-sack",
+        "decision": "reject",
+        "requires": ["laminated"],
+        "notice": "Laminated chippy paper must not enter the paper sack"
+      }
+    ]
+  },
+  "jia_packet": {
+    "packet": "jia-hard-plastic",
+    "source": "Jia draft (late): uncoated wrapper read as hard plastic",
+    "entries": [
+      {
+        "id": "jia-hard-plastic",
+        "region": "east-quay",
+        "phrase": "chippy paper",
+        "container": "hard-plastics",
+        "decision": "accept",
+        "notice": "Uncoated wrapper treated as hard plastic"
+      }
+    ]
+  }
+}

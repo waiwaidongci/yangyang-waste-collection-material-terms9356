@@ -48,9 +48,11 @@ def setup(db):
         version INTEGER PRIMARY KEY, parent INTEGER REFERENCES activation_event(version),
         packet TEXT REFERENCES intake(packet), restored INTEGER REFERENCES activation_event(version),
         reason TEXT NOT NULL, timestamp TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        CHECK((packet IS NULL) != (restored IS NULL))
+        CHECK(restored IS NULL OR packet IS NULL)
     )''')
-    db.execute('CREATE UNIQUE INDEX IF NOT EXISTS activate_packet_once ON activation_event(packet) WHERE packet IS NOT NULL')
+    # Multi-packet handoffs leave both columns NULL; handoff_group names the packets.
+    # Re-publication is governed by packet_admission: winning packets cannot be
+    # re-published, while packets that lost an adjudication may be re-issued.
 
 
 def get(db, packet):
@@ -113,7 +115,18 @@ def require_version(db, version):
     return dict(row)
 
 
-def activate(db, data, materialize, restore=False):
+def ensure_staged_packet(db, packet):
+    item = get(db, packet)
+    if item['accepted'] == 0:
+        raise ServiceError(409, 'empty_publication', 'Packet has no accepted changes')
+    if db.execute('SELECT 1 FROM packet_admission WHERE packet=? AND status=?',
+                  (packet, 'admitted')).fetchone():
+        raise ServiceError(409, 'already_published',
+                           'Packet already reached the live index; re-issue a new source packet')
+    return item
+
+
+def activate(db, data, materialize, restore=False, open_group=None):
     previous = current(db)
     expected = integer(data.get('expected_version'), 0, MAX_SEQUENCE, 'expected_version')
     if expected != previous:
@@ -127,14 +140,12 @@ def activate(db, data, materialize, restore=False):
         require_version(db, restored)
     else:
         packet = identifier(data.get('packet'), 'packet')
-        item = get(db, packet)
-        if item['accepted'] == 0:
-            raise ServiceError(409, 'empty_publication', 'Packet has no accepted changes')
-        if db.execute('SELECT 1 FROM activation_event WHERE packet=?', (packet,)).fetchone():
-            raise ServiceError(409, 'already_published', 'Restore a prior version to reuse its published rows')
+        ensure_staged_packet(db, packet)
     version = previous + 1
     db.execute('INSERT INTO activation_event(version,parent,packet,restored,reason) VALUES(?,?,?,?,?)',
                (version, previous or None, packet, restored, reason))
+    if open_group is not None:
+        open_group(db, version)
     stats = materialize(db, version, previous, packet, restored)
     return {'version': version, 'previous_version': previous, 'packet': packet, 'restored_from': restored, **stats}
 

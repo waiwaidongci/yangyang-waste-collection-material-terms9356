@@ -46,6 +46,7 @@ service/             业务服务包
     journal.py         Prepare evidence packets and append immutable publication events.
     postings.py        Build structured posting keys incrementally from admitted evidence mutations.
     semantics.py       Match collection dialects against explicit municipal discard rules.
+    adjudications.py   Settle competing rules inside a handoff and retain loser receipts.
     withdrawals.py     Maintain corrective incident overlays separately from immutable releases.
     workflow.py        Wire publication, operator review and online evidence retrieval.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
