@@ -1,0 +1,250 @@
+[
+  {
+    "action": "stage-collection-vocabulary",
+    "data": {
+      "packet": "first-issue",
+      "source": "East Quay folio 16",
+      "entries": [
+        {
+          "id": "local-paper-label",
+          "region": "east-quay",
+          "phrase": "chippy paper",
+          "container": "paper-sack",
+          "decision": "accept",
+          "notice": "East Quay household folio 16"
+        },
+        {
+          "id": "food-film",
+          "region": "east-quay",
+          "phrase": "plastic film",
+          "container": "paper-sack",
+          "decision": "reject",
+          "notice": "East Quay refuse sorter notice 7"
+        },
+        {
+          "id": "dueling-conditions",
+          "region": "east-quay",
+          "phrase": "chippy paper",
+          "container": "paper-sack",
+          "decision": "accept",
+          "notice": "East Quay household folio 16",
+          "requires": [
+            "wet"
+          ],
+          "forbids": [
+            "wet"
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "packet": "first-issue",
+      "accepted": 2,
+      "rejected": 1
+    }
+  },
+  {
+    "action": "show-source-rejections",
+    "data": {
+      "packet": "first-issue"
+    },
+    "expect": {
+      "next_position": null,
+      "rejected": 1
+    }
+  },
+  {
+    "action": "publish-collection-vocabulary",
+    "data": {
+      "packet": "first-issue",
+      "expected_version": 0
+    },
+    "expect": {
+      "version": 1
+    }
+  },
+  {
+    "action": "find-disposal-container",
+    "data": {
+      "material": "chippy paper",
+      "region": "east-quay",
+      "conditions": [
+        "laminated"
+      ]
+    },
+    "expect": {
+      "outcome": "container_accepted",
+      "match_ids": [
+        "local-paper-label"
+      ]
+    }
+  },
+  {
+    "action": "capture-disposal-question",
+    "data": {
+      "case": "front-desk-query",
+      "query": {
+        "material": "chippy paper",
+        "region": "east-quay",
+        "conditions": [
+          "laminated"
+        ]
+      }
+    },
+    "expect": {
+      "case": "front-desk-query",
+      "created": true
+    }
+  },
+  {
+    "action": "flag-evidence",
+    "data": {
+      "incident": "editorial-hold",
+      "record": "local-paper-label",
+      "effect": "block",
+      "cause": "Source discrepancy under review",
+      "expected_incident_sequence": 0
+    },
+    "expect": {
+      "incident_sequence": 1
+    }
+  },
+  {
+    "action": "find-disposal-container",
+    "data": {
+      "material": "chippy paper",
+      "region": "east-quay",
+      "conditions": [
+        "laminated"
+      ]
+    },
+    "expect": {
+      "outcome": "evidence_withheld"
+    }
+  },
+  {
+    "action": "replay-observation",
+    "data": {
+      "case": "front-desk-query"
+    },
+    "expect": {
+      "result_changed": true,
+      "live_outcome": "evidence_withheld"
+    }
+  },
+  {
+    "action": "review-observation",
+    "data": {
+      "case": "front-desk-query",
+      "operator": "desk-lead",
+      "note": "Upstream checked",
+      "verdict": "confirmed",
+      "expected_version": 1,
+      "expected_incident_sequence": 1
+    },
+    "error": 409
+  },
+  {
+    "action": "clear-evidence",
+    "data": {
+      "incident": "editorial-hold",
+      "cause": "Source team completed review",
+      "expected_incident_sequence": 1
+    },
+    "expect": {
+      "incident_sequence": 2
+    }
+  },
+  {
+    "action": "stage-collection-vocabulary",
+    "data": {
+      "packet": "corrected-issue",
+      "source": "Amendment to East Quay folio 16",
+      "entries": [
+        {
+          "id": "lined-chippy-paper",
+          "region": "east-quay",
+          "phrase": "chippy paper",
+          "container": "paper-sack",
+          "decision": "reject",
+          "notice": "East Quay household folio 16",
+          "requires": [
+            "laminated"
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "packet": "corrected-issue",
+      "accepted": 1,
+      "rejected": 0
+    }
+  },
+  {
+    "action": "publish-collection-vocabulary",
+    "data": {
+      "packet": "corrected-issue",
+      "expected_version": 1
+    },
+    "expect": {
+      "version": 2
+    }
+  },
+  {
+    "action": "find-disposal-container",
+    "data": {
+      "material": "chippy paper",
+      "region": "east-quay",
+      "conditions": [
+        "laminated"
+      ]
+    },
+    "expect": {
+      "outcome": "container_prohibited",
+      "match_ids": []
+    }
+  },
+  {
+    "action": "restore-collection-vocabulary",
+    "data": {
+      "version": 1,
+      "expected_version": 2,
+      "reason": "Restore verified field copy"
+    },
+    "expect": {
+      "version": 3,
+      "restored_from": 1
+    }
+  },
+  {
+    "action": "find-disposal-container",
+    "data": {
+      "material": "chippy paper",
+      "region": "east-quay",
+      "conditions": [
+        "laminated"
+      ]
+    },
+    "expect": {
+      "outcome": "container_accepted",
+      "match_ids": [
+        "local-paper-label"
+      ]
+    }
+  },
+  {
+    "action": "review-observation",
+    "data": {
+      "case": "front-desk-query",
+      "operator": "desk-lead",
+      "note": "Verified source restored",
+      "verdict": "confirmed",
+      "expected_version": 3,
+      "expected_incident_sequence": 2
+    },
+    "expect": {
+      "verdict": "confirmed",
+      "ordinal": 1
+    }
+  }
+]

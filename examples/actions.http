@@ -1,0 +1,85 @@
+@base = http://127.0.0.1:19803
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-collection-vocabulary
+Content-Type: application/json
+
+{
+  "packet": "first-issue",
+  "source": "East Quay folio 16",
+  "entries": [
+    {
+      "id": "local-paper-label",
+      "region": "east-quay",
+      "phrase": "chippy paper",
+      "container": "paper-sack",
+      "decision": "accept",
+      "notice": "East Quay household folio 16"
+    },
+    {
+      "id": "food-film",
+      "region": "east-quay",
+      "phrase": "plastic film",
+      "container": "paper-sack",
+      "decision": "reject",
+      "notice": "East Quay refuse sorter notice 7"
+    },
+    {
+      "id": "dueling-conditions",
+      "region": "east-quay",
+      "phrase": "chippy paper",
+      "container": "paper-sack",
+      "decision": "accept",
+      "notice": "East Quay household folio 16",
+      "requires": [
+        "wet"
+      ],
+      "forbids": [
+        "wet"
+      ]
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/show-source-rejections
+Content-Type: application/json
+
+{
+  "packet": "first-issue"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/publish-collection-vocabulary
+Content-Type: application/json
+
+{
+  "packet": "first-issue",
+  "expected_version": 0
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/find-disposal-container
+Content-Type: application/json
+
+{
+  "material": "chippy paper",
+  "region": "east-quay",
+  "conditions": [
+    "laminated"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "packet": "first-issue",
+  "source": "East Quay folio 16",
+  "entries": [
+    {
+      "id": "local-paper-label",
+      "region": "east-quay",
+      "phrase": "chippy paper",
+      "container": "paper-sack",
+      "decision": "accept",
+      "notice": "East Quay household folio 16"
+    },
+    {
+      "id": "food-film",
+      "region": "east-quay",
+      "phrase": "plastic film",
+      "container": "paper-sack",
+      "decision": "reject",
+      "notice": "East Quay refuse sorter notice 7"
+    },
+    {
+      "id": "dueling-conditions",
+      "region": "east-quay",
+      "phrase": "chippy paper",
+      "container": "paper-sack",
+      "decision": "accept",
+      "notice": "East Quay household folio 16",
+      "requires": [
+        "wet"
+      ],
+      "forbids": [
+        "wet"
+      ]
+    }
+  ]
+}
